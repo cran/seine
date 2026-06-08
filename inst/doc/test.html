@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Testing the CAR assumption</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Testing the CAR assumption</h1>
+
+
+
+<p>All estimation in <strong>seine</strong> rests on the Conditional
+Average Representativeness (CAR) assumption: that individual outcomes
+are mean-independent of predictor group membership, conditional on the
+observed covariates. <code>ei_test_car()</code> provides a formal test
+of this assumption. However, the test has important limitations that
+users should understand before interpreting its results.</p>
+<div id="what-the-test-does" class="section level1">
+<h1>What the test does</h1>
+<p>The CAR assumption implies that the conditional expectation function
+(CEF) of the aggregate outcome takes a specific partially linear form.
+<code>ei_test_car()</code> tests this implication by comparing a fully
+nonparametric estimate of the CEF to one constrained to that form, and
+evaluating the goodness-of-fit difference via a Wald statistic. A
+significant result indicates that the data are inconsistent with the
+partially linear structure implied by CAR.</p>
+<p>By default, the p-value is computed via a permutation test
+(Kennedy-Cade 1996) on the Wald statistic. For large samples (2000 or
+more observations), the asymptotic chi-squared distribution, which is
+faster, is used by default instead.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(seine)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(elec_1968)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>spec <span class="ot">=</span> <span class="fu">ei_spec</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>    elec_1968,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="at">predictors =</span> vap_white<span class="sc">:</span>vap_other,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="at">outcome =</span> pres_dem_hum<span class="sc">:</span>pres_abs,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    <span class="at">total =</span> pres_total,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>    <span class="at">covariates =</span> <span class="fu">c</span>(state, pop_city<span class="sc">:</span>pop_rural, farm<span class="sc">:</span>educ_coll, inc_00_03k<span class="sc">:</span>inc_25_99k),</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    <span class="at">preproc =</span> <span class="cf">function</span>(x) {</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>        x <span class="ot">=</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="dv">0</span> <span class="sc">+</span> ., x) <span class="co"># convert factors to dummies</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>        bases<span class="sc">::</span><span class="fu">b_bart</span>(x, <span class="at">trees =</span> <span class="dv">200</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>    }</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="fu">ei_test_car</span>(spec, <span class="at">iter =</span> <span class="dv">200</span>) <span class="co"># use iter = 1000 or more in practice</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 4</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt;   outcome          W    df p.value</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; 1 pres_dem_hum  388.   157   0.005</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt; 2 pres_rep_nix  253.   157   0.005</span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; 3 pres_ind_wal  443.   157   0.005</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; 4 pres_abs      142.   157   0.665</span></span></code></pre></div>
+<p>The output is a data frame with one row per outcome variable. The
+<code>W</code> column contains the Wald statistic, <code>df</code> its
+degrees of freedom, and <code>p.value</code> the p-value for each
+outcome. P-values are not adjusted for multiple testing by default; pass
+them to <code>p.adjust()</code> if a correction is desired.</p>
+</div>
+<div id="limitations" class="section level1">
+<h1>Limitations</h1>
+<p><code>ei_test_car()</code> is a useful diagnostic, but its
+limitations are substantial and should be kept in mind when interpreting
+the results.</p>
+<p><strong>The test only checks a necessary implication of CAR, not CAR
+itself.</strong> CAR is a condition on individual-level data, but only
+aggregate-level data are observed. The test asks whether the aggregate
+CEF is inconsistent with CAR; a failure to reject does not mean CAR
+holds, only that the data are not in conflict with one of its
+implications. There may be many forms of individual-level confounding
+that leave the aggregate CEF approximately in the partially linear form,
+and which the test will not detect.</p>
+<p><strong>The test requires a rich basis expansion to have
+power.</strong> If the <code>preproc</code> argument to
+<code>ei_spec()</code> does not include a flexible basis expansion of
+the covariates and predictors, the test will have little power to detect
+violations of CAR. An interaction between the predictors and covariates
+that is not captured by the basis will not be flagged. A warning is
+issued if <code>preproc</code> is absent. In general, the richer the
+basis expansion, the better the test can detect violations, but also the
+more data are needed for the test statistic to be well-calibrated.</p>
+<p><strong>The test may be anti-conservative in small samples.</strong>
+The Wald statistic is only asymptotically chi-squared, and the
+permutation approximation of the null distribution may also be imperfect
+when the dimensionality of the basis expansion is large relative to the
+sample size. In practice, this means the test may reject too often in
+small samples. The <code>undersmooth</code> argument controls how
+aggressively the partially linear component is estimated, and increasing
+it can improve Type I error control at the cost of power.</p>
+<p><strong>A significant result does not prevent estimation.</strong>
+Rejecting the null means the data suggest CAR does not hold exactly. It
+does not mean that estimation with <code>ei_est()</code> is impossible
+or useless, only that the estimates may be biased. In that case, the
+sensitivity analysis tools in <code>vignette(&quot;sensitivity&quot;)</code> are
+important for assessing how much the conclusions depend on the
+assumption. Conversely, a non-significant result is weak evidence that
+the assumption holds and does not substitute for careful subject-matter
+reasoning about what confounders might be present.</p>
+</div>
+<div id="references" class="section level1">
+<h1>References</h1>
+<p>Helwig, N. E. (2022). Robust permutation tests for penalized splines.
+<em>Stats</em>, 5(3), 916-933.</p>
+<p>Kennedy, P. E., &amp; Cade, B. S. (1996). Randomization tests for
+multiple regression. <em>Communications in Statistics-Simulation and
+Computation</em>, 25(4), 923-936.</p>
+<p>McCartan, C., &amp; Kuriwaki, S. (2025+). Identification and
+semiparametric estimation of conditional means from aggregate data.
+Working paper <a href="https://arxiv.org/abs/2509.20194">arXiv:2509.20194</a>.</p>
+<p><small> This vignette was originally produced by a large language
+model, and then reviewed and edited by the package authors. </small></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
